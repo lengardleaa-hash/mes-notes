@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes notes</title>
+<meta name="theme-color" content="#ffd60a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181c,#eceef2);--mut:light-dark(#5d6170,#a3a8b6);--line:light-dark(#e2e3e8,#2b2d35);--sur:light-dark(#f5f5f7,#1b1c21);--y:#ffd60a;--acc:light-dark(#1d4ed8,#7aa2ff);--H:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--y)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--H);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{line-height:1.05;margin:0;font-family:var(--H)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.tile:focus-visible,.note:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#lock{position:fixed;inset:0;z-index:100;background:var(--y);color:#17181c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#lock[hidden]{display:none}
+#lock h2{font-size:34px;font-weight:800}
+#lock p{margin:0;font-weight:500;min-height:24px}
+.dots{display:flex;gap:14px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #17181c}
+.dots i.f{background:#17181c}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pad button{height:72px;border-radius:50%;border:0;background:#fffdf2;color:#17181c;font:800 26px var(--H);padding:0}
+.pad button.t{background:transparent;font:600 15px var(--H)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+body.locked>header,body.locked>nav,body.locked>main{visibility:hidden}
+
+.hero{background:var(--y);color:#17181c;padding:calc(18px + env(safe-area-inset-top)) 0 24px}
+.hero .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.hero h1{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-.02em}
+.hero .st{font-size:14px;font-weight:500;opacity:.75}
+.cap{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.cap textarea{flex:1 1 300px;min-height:92px;resize:vertical;border:2px solid #17181c;border-radius:16px;background:#fffdf2;color:#17181c;padding:14px 16px;font-size:17px}
+.cap button{background:#17181c;color:#ffd60a;border:0;font-weight:800;font-size:17px;padding:0 26px;flex:0 0 auto}
+.hero .hint{font-size:13px;margin-top:8px;opacity:.75}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;gap:8px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar input{flex:1 1 180px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--sur);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;border-radius:999px;min-height:38px;padding:0 14px;background:var(--sur);border:1px solid var(--line);font-size:14px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip b{font-weight:600;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] b{color:inherit;opacity:.7}
+
+main{padding:22px 0 60px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px}
+.sh h2{font-size:22px;font-weight:800}
+.sh span{color:var(--mut);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-bottom:30px}
+.tile{background:var(--c);color:#17181c;border-radius:18px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.tile h3{font-size:20px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.tile h3 em{font-style:normal;font-size:30px}
+.tile ul{margin:0;padding:0;list-style:none;font-size:14px}
+.tile li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.grid{columns:300px;column-gap:12px}
+.note{break-inside:avoid;margin:0 0 12px;background:var(--sur);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;position:relative}
+.note .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:6px;padding-right:34px}
+.note .cat{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.note .cat i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.note h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.note .tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.note .tg span{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.note.done h3,.note.done p{text-decoration:line-through;opacity:.55}
+.note .ck{position:absolute;top:10px;right:10px;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;font-size:15px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:22px;margin-bottom:8px}
+
+dialog{border:0;border-radius:20px;padding:0;width:min(600px,calc(100% - 24px));max-height:calc(100% - 40px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,10,15,.5)}
+.dl{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dl h2{font-size:24px;font-weight:800}
+.dl h3{font-size:16px;font-weight:700;margin-top:6px}
+.dl p{margin:0;color:var(--mut);font-size:14.5px}
+.dl ol{margin:0;padding-left:20px;font-size:14.5px;color:var(--mut)}
+.dl textarea,.dl input,.dl select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--sur);padding:10px 12px;font-size:16px}
+.dl textarea{min-height:200px;resize:vertical}
+.dl label{font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts.l{justify-content:flex-start}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.del{color:#c0262d;margin-right:auto}
+.prog{font-size:14px;font-weight:600;min-height:20px}
+.ban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:light-dark(#fff4cc,#2e2a14);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:500}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:150;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+</style>
+</head>
+<body class="locked">
+<div id="lock" role="dialog" aria-modal="true" aria-label="Code d'accès">
+  <h2>Mes notes</h2>
+  <p id="lkMsg">Tape ton code</p>
+  <div class="dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="lkPad"></div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><h1>Mes notes</h1><span class="st" id="st"></span></div>
+    <form class="cap" id="capf">
+      <textarea id="cap" placeholder="Écris une note… elle sera rangée toute seule" aria-label="Nouvelle note"></textarea>
+      <button type="submit">Ajouter</button>
+    </form>
+    <div class="hint">Fonctionne sans réseau · Entrée pour ajouter · Maj + Entrée pour aller à la ligne</div>
+  </div>
+</header>
+
+<nav class="bar">
+  <div class="wrap">
+    <input type="search" id="q" placeholder="Rechercher" aria-label="Rechercher dans les notes">
+    <button type="button" id="bImp">Importer</button>
+    <button type="button" id="bReorg">Tout ranger</button>
+    <button type="button" id="bBak">Sauvegarde</button>
+    <button type="button" id="bCode">Code</button>
+    <button type="button" id="bAcc">Compte</button>
+  </div>
+  <div class="wrap" id="cloudBan" hidden><div class="ban"><span>Sauvegarde en ligne pas encore activée : si tu supprimes l'appli, tes notes seraient perdues.</span><button type="button" class="pri" id="banGo">Activer</button></div></div>
+  <div class="wrap"><div class="chips" id="chips"></div></div>
+</nav>
+
+<main class="wrap">
+  <section id="over"></section>
+  <section>
+    <div class="sh"><h2 id="lt">Toutes les notes</h2><span id="lc"></span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<dialog id="dImp"><form class="dl" id="fImp">
+  <h2>Importer tes notes</h2>
+  <ol>
+    <li>Dans Notes, ouvre une note, sélectionne tout le texte et copie.</li>
+    <li>Colle ici. Tu peux coller plusieurs notes à la suite.</li>
+    <li>Sépare chaque note par deux lignes vides ou par une ligne ---</li>
+  </ol>
+  <textarea id="impT" placeholder="Colle tes notes ici…" aria-label="Notes à importer"></textarea>
+  <div class="prog" id="impP"></div>
+  <div class="acts"><button type="button" id="impX">Fermer</button><button type="submit" class="pri">Importer et ranger</button></div>
+</form></dialog>
+
+<dialog id="dEd"><form class="dl" id="fEd">
+  <h2>Modifier la note</h2>
+  <label>Titre<input id="edTi"></label>
+  <label>Texte<textarea id="edTx"></textarea></label>
+  <div class="row2">
+    <label>Catégorie<input id="edCa" list="catList"></label>
+    <label>Type<select id="edKi"></select></label>
+  </div>
+  <datalist id="catList"></datalist>
+  <p>Quand tu changes la catégorie, l'appli apprend et rangera mieux les prochaines notes.</p>
+  <div class="acts"><button type="button" class="del" id="edDel">Supprimer</button><button type="button" id="edX">Annuler</button><button type="submit" class="pri">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dBak"><form class="dl" id="fBak">
+  <h2>Sauvegarde</h2>
+  <p>Tes notes sont enregistrées sur ce téléphone à chaque modification, même sans réseau. Personne d'autre n'y a accès. Garde quand même une copie de temps en temps :</p>
+  <div class="acts l">
+    <button type="button" class="pri" id="bakDl">Télécharger une sauvegarde</button>
+    <button type="button" id="bakCp">Copier toutes mes notes</button>
+  </div>
+  <label>Restaurer ou fusionner une sauvegarde (.json)<input type="file" id="bakIn" accept=".json,application/json"></label>
+  <h3>Classement intelligent avec Claude</h3>
+  <p>Quand tu as du réseau : télécharge une sauvegarde et donne-la à Claude (ou importe-la dans ton appli Mes notes sur Claude). Ensuite réimporte ici le fichier rangé : tes catégories sont mises à jour sans doublon.</p>
+  <div class="prog" id="bakP"></div>
+  <div class="acts"><button type="button" id="bakX">Fermer</button></div>
+</form></dialog>
+
+<dialog id="dCode"><form class="dl" id="fCode">
+  <h2>Code d'accès</h2>
+  <p id="cdInfo"></p>
+  <label id="cdOldL">Code actuel<input id="cdOld" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" type="password"></label>
+  <label>Nouveau code (4 chiffres)<input id="cdNew" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" type="password"></label>
+  <label>Confirme le nouveau code<input id="cdNew2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" type="password"></label>
+  <div class="prog" id="cdP"></div>
+  <div class="acts"><button type="button" class="del" id="cdOff">Retirer le code</button><button type="button" id="cdX">Fermer</button><button type="submit" class="pri">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dAcc"><form class="dl" id="fAcc">
+  <h2>Sauvegarde en ligne</h2>
+  <div id="accOut">
+    <p>Avec un compte, tes notes sont copiées en ligne dès que tu as du réseau. Si tu supprimes l'appli ou changes de téléphone, tu te reconnectes et tout revient. Seul ton compte peut lire tes notes.</p>
+    <label>E-mail<input id="accEm" type="email" autocomplete="username" autocapitalize="off"></label>
+    <label>Mot de passe (8 caractères minimum)<input id="accPw" type="password" autocomplete="current-password"></label>
+    <div class="acts l"><button type="submit" class="pri" id="accIn">Me connecter</button><button type="button" id="accUp">Créer mon compte</button></div>
+  </div>
+  <div id="accIn2" hidden>
+    <p id="accWho"></p>
+    <div class="acts l"><button type="button" class="pri" id="accSync">Sauvegarder maintenant</button><button type="button" id="accOff">Me déconnecter</button></div>
+  </div>
+  <div class="prog" id="accP"></div>
+  <div class="acts"><button type="button" id="accX">Fermer</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KINDS={idee:'Idée',tache:'À faire',info:'Info',lien:'Lien',reflexion:'Réflexion',liste:'Liste'};
+const PAL=['#ffd60a','#7dd3fc','#86efac','#fca5a5','#c4b5fd','#fdba74','#f9a8d4','#5eead4','#bef264','#a5b4fc','#fcd34d','#93c5fd'];
+const NC='Non classé';
+const LK='mes-notes-v1',PK='mes-notes-code',MK='mes-notes-modele';
+let notes=[],filter='',query='',catColors={};
+
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const colorOf=c=>{if(c===NC)return '#d4d4d8';if(!catColors[c]){let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;catColors[c]=PAL[h%PAL.length]}return catColors[c]};
+const fmt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+
+/* ---------- stockage sur le téléphone ---------- */
+function load(){try{notes=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){notes=[]}}
+function save(fromSync){try{localStorage.setItem(LK,JSON.stringify(notes));if(!fromSync&&typeof soon==='function')soon();return true}catch(e){toast('⚠ Mémoire pleine : télécharge une sauvegarde');return false}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- classement automatique sur le téléphone ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const STOP=new Set('le la les un une des de du d l et ou a au aux en dans pour par sur avec sans ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs je tu il elle on nous vous ils elles me te se y ne pas plus que qui quoi est sont etre avoir ai as avait fait faire tres bien tout tous toute toutes mais donc car si comme quand alors aussi encore deja demain hier aujourd hui c j n s qu'
+.split(' '));
+const words=s=>norm(s).replace(/https?:\S+/g,' lien ').split(/[^a-z0-9€]+/).filter(w=>w.length>2&&!STOP.has(w));
+const SEED={
+ 'Travail':'cours eleve eleves classe classes seance sequence evaluation college lycee reunion conseil prof profs eps bulletin copie copies notation bareme principal parents inspection cdi salle gymnase segpa 6e 5e 4e 3e 2nde progression cycle rentree stage',
+ 'Sport':'entrainement ultimate natation crawl nage piscine course footing muscu musculation match tournoi frisbee velo yoga etirement cardio acrosport gym gymnastique handler competition seance_sport',
+ 'Courses':'acheter courses lait pain oeufs fromage supermarche carrefour leclerc lidl marche fruits legumes beurre pates riz cafe shampoing liste_courses',
+ 'Maison':'appart appartement maison menage travaux meuble ikea facture loyer electricite peinture deco cuisine salon chambre lessive jardin plombier',
+ 'Santé':'medecin docteur rdv dentiste kine osteo medicament ordonnance pharmacie sommeil douleur genou dos vaccin mutuelle',
+ 'Argent':'€ euros payer paiement budget banque virement epargne impot impots remboursement salaire prix cout',
+ 'Idées':'idee idees projet projets creer imaginer concept appli application inventer lancer',
+ 'Loisirs':'film films serie series livre livres lire resto restaurant voyage vacances musique concert expo sortie netflix podcast week-end weekend',
+ 'Famille & amis':'anniversaire cadeau cadeaux famille amis amie ami maman papa soeur frere mamie papi noel fete soiree mariage bebe',
+};
+function model(){
+  // modèle appris : pour chaque catégorie, nombre d'apparitions de chaque mot dans les notes rangées
+  const m={};
+  for(const n of notes){if(!n.cat||n.cat===NC)continue;const c=m[n.cat]=m[n.cat]||{t:0,w:{}};for(const w of new Set(words(n.text+' '+(n.title||'')))){c.w[w]=(c.w[w]||0)+1}c.t++}
+  return m;
+}
+const SEEDW=Object.fromEntries(Object.entries(SEED).map(([c,s])=>[c,new Set(s.split(' '))]));
+function guessCat(text,M){
+  const ws=words(text);if(!ws.length)return NC;
+  const sc={};
+  for(const [c,set] of Object.entries(SEEDW)){let s=0;for(const w of ws)if(set.has(w)||set.has(w.replace(/s$/,'')))s+=2;if(s)sc[c]=(sc[c]||0)+s}
+  for(const [c,d] of Object.entries(M)){let s=0;for(const w of ws){const k=d.w[w];if(k)s+=Math.log(1+k)*(1+3*k/d.t)}if(s)sc[c]=(sc[c]||0)+s*1.4}
+  const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+  return best&&best[1]>=1.5?best[0]:NC;
+}
+function guessKind(t){
+  const s=norm(t);
+  if(/https?:\/\//.test(t))return 'lien';
+  if((t.match(/^\s*([-•*–]|\d+[.)]|\[ ?\])/gm)||[]).length>=2)return 'liste';
+  if(/^(penser a|faire|appeler|acheter|envoyer|prendre|reserver|payer|rappeler|preparer|ne pas oublier|a faire|todo|rdv)\b|\b(il faut|je dois|ne pas oublier|penser a)\b/.test(s))return 'tache';
+  if(/\b(idee|et si|projet)\b/.test(s))return 'idee';
+  if(s.length>280||/\b(je pense|je me sens|j'ai l'impression|reflexion)\b/.test(s))return 'reflexion';
+  return 'info';
+}
+function guessTitle(t){
+  const first=t.trim().split('\n')[0].replace(/^[-•*–\s]+/,'');
+  const w=first.split(/\s+/);return (w.length>7?w.slice(0,7).join(' ')+'…':first).slice(0,80);
+}
+function guessTags(t,cat){
+  const ws=words(t).filter(w=>!/^\d+$/.test(w));const f={};for(const w of ws)f[w]=(f[w]||0)+1;
+  return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,2).map(x=>x[0]).filter(w=>norm(cat).indexOf(w)<0);
+}
+function classify(n,M){
+  M=M||model();
+  n.cat=guessCat(n.text,M);n.kind=guessKind(n.text);
+  if(!n.titleManual)n.title=guessTitle(n.text);
+  n.tags=guessTags(n.text,n.cat);return n;
+}
+
+/* ---------- ajout ---------- */
+function add(text){
+  text=text.trim();if(!text)return;
+  const n=classify({id:uid(),text,done:false,created:Date.now(),updated:Date.now()});
+  notes.push(n);save();render();
+  toast(n.cat===NC?'Ajoutée (pas sûre de la catégorie : touche la note pour la ranger)':'Rangée dans « '+n.cat+' »');
+}
+$('capf').addEventListener('submit',e=>{e.preventDefault();const v=$('cap').value;$('cap').value='';add(v)});
+$('cap').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('capf').requestSubmit()}});
+
+/* ---------- rendu ---------- */
+function groups(){const g={};for(const n of notes){const c=n.cat||NC;(g[c]=g[c]||[]).push(n)}return Object.entries(g).sort((a,b)=>(a[0]===NC)-(b[0]===NC)||b[1].length-a[1].length)}
+function visible(){
+  const q=norm(query);
+  return notes.filter(n=>(!filter||n.cat===filter)&&(!q||norm(n.text+' '+(n.title||'')+' '+n.cat+' '+(n.tags||[]).join(' ')).includes(q)))
+    .sort((a,b)=>(!!a.done-!!b.done)||(b.created-a.created));
+}
+function render(){
+  const G=groups();
+  $('st').textContent=notes.length+' note'+(notes.length>1?'s':'')+' · '+G.filter(([c])=>c!==NC).length+' catégories · enregistré sur ce téléphone'+(navigator.onLine?'':' · hors ligne')+cloudTxt();
+  $('cloudBan').hidden=!!session||!notes.length;
+  if(filter&&!G.some(([c])=>c===filter))filter='';
+  $('chips').innerHTML=`<button class="chip" data-c="" aria-pressed="${!filter}">Tout <b>${notes.length}</b></button>`+
+    G.map(([c,l])=>`<button class="chip" style="--c:${colorOf(c)}" data-c="${esc(c)}" aria-pressed="${filter===c}"><i></i>${esc(c)} <b>${l.length}</b></button>`).join('');
+  $('catList').innerHTML=[...new Set([...G.map(([c])=>c),...Object.keys(SEED)])].map(c=>`<option value="${esc(c)}">`).join('');
+  if(!filter&&!query&&notes.length){
+    $('over').innerHTML=`<div class="sh"><h2>Vue d'ensemble</h2><span>Touche une catégorie pour l'ouvrir</span></div><div class="tiles">`+
+      G.map(([c,l])=>{const em=(l.find(n=>n.emoji)||{}).emoji||'';
+        return `<div class="tile" tabindex="0" role="button" style="--c:${colorOf(c)}" data-c="${esc(c)}"><h3><span>${esc(c)}</span><em>${l.length}</em></h3>${em?`<div style="font-size:26px">${esc(em)}</div>`:''}<ul>${l.slice().sort((a,b)=>b.created-a.created).slice(0,3).map(n=>`<li>${esc(n.title||n.text.split('\n')[0])}</li>`).join('')}</ul></div>`}).join('')+`</div>`;
+  }else $('over').innerHTML='';
+  const V=visible();
+  $('lt').textContent=filter||(query?'Résultats':'Toutes les notes');
+  $('lc').textContent=V.length+' note'+(V.length>1?'s':'');
+  if(!notes.length){$('grid').innerHTML=`<div class="empty"><h2>Aucune note pour l'instant</h2><p>Écris ta première note dans la zone jaune, ou touche « Importer » pour coller tes notes Apple.</p></div>`;return}
+  if(!V.length){$('grid').innerHTML=`<div class="empty"><p>Rien ne correspond.</p></div>`;return}
+  $('grid').innerHTML=V.map(n=>`<article class="note${n.done?' done':''}" tabindex="0" data-id="${esc(n.id)}">
+      ${n.kind==='tache'?`<button class="ck" data-ck="${esc(n.id)}" aria-label="${n.done?'Marquer à faire':'Marquer fait'}">${n.done?'✓':''}</button>`:''}
+      <div class="m"><span class="cat" style="--c:${colorOf(n.cat||NC)}"><i></i>${esc(n.cat||NC)}</span>· ${esc(KINDS[n.kind]||'Info')} · ${fmt(n.created)}</div>
+      ${n.title?`<h3>${esc(n.title)}</h3>`:''}<p>${esc(n.text)}</p>
+      ${(n.tags||[]).length?`<div class="tg">${n.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+    </article>`).join('');
+}
+
+/* ---------- interactions ---------- */
+const pick=c=>{filter=c;render();scrollTo({top:$('over').offsetTop-90,behavior:'smooth'})};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)pick(b.dataset.c)});
+$('over').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)pick(t.dataset.c)});
+$('over').addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(t.dataset.c)}});
+$('q').addEventListener('input',e=>{query=e.target.value.trim();render()});
+addEventListener('online',render);addEventListener('offline',render);
+
+let editing=null;
+$('edKi').innerHTML=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function openEd(id){
+  const n=notes.find(x=>x.id===id);if(!n)return;editing=n;
+  $('edTi').value=n.title||'';$('edTx').value=n.text;$('edCa').value=n.cat||NC;$('edKi').value=n.kind||'info';
+  $('dEd').showModal();
+}
+$('grid').addEventListener('click',e=>{
+  const ck=e.target.closest('[data-ck]');
+  if(ck){e.stopPropagation();const n=notes.find(x=>x.id===ck.dataset.ck);if(n){n.done=!n.done;n.updated=Date.now();save();render()}return}
+  const a=e.target.closest('.note');if(a)openEd(a.dataset.id);
+});
+$('grid').addEventListener('keydown',e=>{const a=e.target.closest('.note');if(a&&e.key==='Enter'&&e.target===a)openEd(a.dataset.id)});
+$('edX').onclick=()=>$('dEd').close();
+$('fEd').addEventListener('submit',e=>{
+  e.preventDefault();if(!editing)return;
+  const ti=$('edTi').value.trim();
+  Object.assign(editing,{titleManual:ti!==editing.title||editing.titleManual,title:ti,text:$('edTx').value.trim()||editing.text,cat:$('edCa').value.trim()||NC,kind:$('edKi').value,updated:Date.now()});
+  save();$('dEd').close();render();toast('Note enregistrée');
+});
+$('edDel').onclick=()=>{if(!editing)return;
+  if($('edDel').dataset.sure!=='1'){$('edDel').dataset.sure='1';$('edDel').textContent='Confirmer la suppression';return}
+  tombs[editing.id]=Date.now();jset(TK,tombs);notes=notes.filter(n=>n.id!==editing.id);save();$('dEd').close();render();toast('Note supprimée')};
+$('dEd').addEventListener('close',()=>{$('edDel').dataset.sure='';$('edDel').textContent='Supprimer'});
+
+/* import de texte */
+$('bImp').onclick=()=>{$('impP').textContent='';$('dImp').showModal()};
+$('impX').onclick=()=>$('dImp').close();
+function split(t){
+  t=t.replace(/\r/g,'');
+  if(/^\s*-{3,}\s*$/m.test(t))return t.split(/^\s*-{3,}\s*$/m).map(s=>s.trim()).filter(Boolean);
+  let p=t.split(/\n\s*\n\s*\n/);if(p.length===1)p=t.split(/\n\s*\n/);
+  return p.map(s=>s.trim()).filter(Boolean);
+}
+$('fImp').addEventListener('submit',e=>{
+  e.preventDefault();const parts=split($('impT').value);if(!parts.length){$('impP').textContent='Colle d’abord tes notes.';return}
+  const now=Date.now(),M=model();
+  parts.forEach((text,i)=>notes.push(classify({id:uid()+i,text,done:false,created:now-i,updated:now},M)));
+  save();render();$('impT').value='';
+  $('impP').textContent=`${parts.length} note${parts.length>1?'s':''} importée${parts.length>1?'s':''} et rangée${parts.length>1?'s':''}.`;
+  setTimeout(()=>$('dImp').close(),1000);
+});
+
+/* tout ranger */
+$('bReorg').onclick=()=>{
+  const todo=notes.filter(n=>!n.cat||n.cat===NC);
+  if(!todo.length)return toast('Tout est déjà rangé');
+  const M=model();let k=0;
+  for(const n of todo){const c=guessCat(n.text,M);if(c!==NC){n.cat=c;n.updated=Date.now();k++}}
+  save();render();toast(k?`${k} note${k>1?'s':''} rangée${k>1?'s':''}`:'Je n’ai pas trouvé : range-les à la main, j’apprendrai');
+};
+
+/* sauvegarde */
+const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const asText=()=>groups().map(([c,l])=>`== ${c} ==\n\n`+l.map(n=>(n.title?n.title+'\n':'')+n.text+'\n').join('\n')).join('\n\n');
+$('bBak').onclick=()=>{$('bakP').textContent='';$('dBak').showModal()};
+$('bakX').onclick=()=>$('dBak').close();
+$('bakDl').onclick=async()=>{
+  const json=JSON.stringify({app:'mes-notes',version:1,saved:Date.now(),notes},null,1);
+  const name=`mes-notes-${stamp()}.json`;
+  try{
+    const file=new File([json],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Mes notes'});$('bakP').textContent='Sauvegarde prête : choisis « Enregistrer dans Fichiers ».';return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  $('bakP').textContent='Sauvegarde téléchargée ('+notes.length+' notes).';
+};
+$('bakCp').onclick=async()=>{
+  try{await navigator.clipboard.writeText(asText());$('bakP').textContent='Copié ! Colle-le dans Notes ou dans un mail pour le garder.'}
+  catch(e){$('bakP').textContent='Copie impossible ici.'}
+};
+$('bakIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:data.notes;
+    if(!Array.isArray(list))throw 0;
+    let add=0,upd=0;
+    for(const n of list){
+      if(!n||typeof n.text!=='string')continue;
+      const id=n.id||uid();const cur=notes.find(x=>x.id===id);
+      const clean={id,text:n.text,title:n.title||'',cat:n.cat||NC,emoji:n.emoji||'',kind:KINDS[n.kind]?n.kind:'info',tags:Array.isArray(n.tags)?n.tags.slice(0,3):[],done:!!n.done,created:n.created||Date.now(),updated:n.updated||Date.now()};
+      if(!cur){notes.push(clean);add++}
+      else{Object.assign(cur,{cat:clean.cat,emoji:clean.emoji||cur.emoji,title:clean.title||cur.title,kind:clean.kind,tags:clean.tags.length?clean.tags:cur.tags});if((clean.updated||0)>(cur.updated||0)){cur.text=clean.text;cur.done=clean.done}cur.updated=Date.now();upd++}
+    }
+    save();render();
+    $('bakP').textContent=`${add} note${add>1?'s':''} ajoutée${add>1?'s':''}, ${upd} mise${upd>1?'s':''} à jour.`;
+  }catch(err){$('bakP').textContent='Ce fichier n’est pas une sauvegarde de Mes notes.'}
+  e.target.value='';
+});
+
+/* ---------- code d'accès ---------- */
+const getCode=()=>{try{return JSON.parse(localStorage.getItem(PK)||'null')}catch(e){return null}};
+async function hash(pin,salt){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function check(pin){const c=getCode();return !!c&&(await hash(pin,c.salt))===c.hash}
+let entry='',fails=0,waitUntil=0,hiddenAt=0;
+$('lkPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button type="button" class="${k==='⌫'?'t':''}" data-k="${k}" aria-label="${k==='⌫'?'Effacer':k}">${k==='⌫'?'Effacer':k}</button>`).join('');
+const dots=()=>[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('f',i<entry.length));
+function lock(){if(!getCode())return unlock();entry='';dots();$('lkMsg').textContent='Tape ton code';$('lock').hidden=false;document.body.classList.add('locked')}
+function unlock(){$('lock').hidden=true;document.body.classList.remove('locked')}
+async function key(k){
+  if(Date.now()<waitUntil){$('lkMsg').textContent='Attends quelques secondes…';return}
+  if(k==='⌫'){entry=entry.slice(0,-1);dots();return}
+  if(entry.length>=4)return;
+  entry+=k;dots();
+  if(entry.length===4){
+    if(await check(entry)){fails=0;unlock()}
+    else{fails++;entry='';$('lkDots').classList.remove('shake');void $('lkDots').offsetWidth;$('lkDots').classList.add('shake');setTimeout(dots,200);
+      if(fails>=5){waitUntil=Date.now()+30000;fails=0;$('lkMsg').textContent='Trop d’essais, attends 30 secondes'}else $('lkMsg').textContent='Code incorrect'}
+  }
+}
+$('lkPad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)lock()});
+
+$('bCode').onclick=()=>{
+  const has=!!getCode();
+  $('cdInfo').textContent=has?'Un code protège l’appli. Il est demandé à l’ouverture et après une minute en arrière-plan.':'Choisis un code à 4 chiffres. Il sera demandé à chaque ouverture de l’appli.';
+  $('cdOldL').hidden=!has;$('cdOff').hidden=!has;['cdOld','cdNew','cdNew2'].forEach(i=>$(i).value='');$('cdP').textContent='';$('dCode').showModal();
+};
+$('cdX').onclick=()=>$('dCode').close();
+$('fCode').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(getCode()&&!(await check($('cdOld').value)))return $('cdP').textContent='Code actuel incorrect.';
+  const a=$('cdNew').value,b=$('cdNew2').value;
+  if(!/^\d{4}$/.test(a))return $('cdP').textContent='Le code doit faire 4 chiffres.';
+  if(a!==b)return $('cdP').textContent='Les deux codes ne sont pas pareils.';
+  const salt=uid();localStorage.setItem(PK,JSON.stringify({salt,hash:await hash(a,salt)}));
+  $('dCode').close();toast('Code enregistré');
+});
+$('cdOff').onclick=async()=>{
+  if(!(await check($('cdOld').value)))return $('cdP').textContent='Tape d’abord ton code actuel.';
+  localStorage.removeItem(PK);$('dCode').close();toast('Code retiré');
+};
+
+/* ---------- sauvegarde en ligne (Supabase) ---------- */
+const SB='https://efebrtdruvnasdwuisqw.supabase.co',KEY='sb_publishable_CmTgbcA0qEDO5t1ygVMW4Q_5UpiNpYN';
+const SK='mes-notes-session',TK='mes-notes-supprimees',PSK='mes-notes-envoyees',LSK='mes-notes-derniere-synchro';
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let session=jget(SK,null),tombs=jget(TK,{}),pushed=jget(PSK,{}),lastSync=jget(LSK,0),syncing=false,syncErr='',syncTimer=0;
+const H=(extra={})=>({apikey:KEY,'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{}),...extra});
+const errMsg=j=>{const m=String(j&&(j.error_description||j.msg||j.message||j.error)||'');
+  if(/invalid login/i.test(m))return 'E-mail ou mot de passe incorrect.';
+  if(/not confirmed/i.test(m))return 'Confirme d’abord ton e-mail avec le lien reçu, puis reconnecte-toi.';
+  if(/already registered|already exists/i.test(m))return 'Ce compte existe déjà : touche « Me connecter ».';
+  if(/password/i.test(m))return 'Mot de passe trop court ou trop simple (8 caractères minimum).';
+  if(/rate|too many/i.test(m))return 'Trop d’essais, attends une minute.';
+  return m||'Erreur, réessaie.'};
+async function auth(path,body){
+  const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(errMsg(j));return j;
+}
+function setSession(j){
+  session={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,email:j.user&&j.user.email};
+  jset(SK,session);
+}
+async function fresh(){
+  if(!session)return false;
+  if(Date.now()<session.expires_at-60000)return true;
+  try{setSession({...await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token}),user:{email:session.email}});return true}
+  catch(e){if(navigator.onLine){session=null;localStorage.removeItem(SK);syncErr='Reconnecte-toi pour continuer la sauvegarde.'}return false}
+}
+const unsent=()=>notes.filter(n=>pushed[n.id]!==n.updated).length+Object.keys(tombs).filter(id=>pushed[id]!==-tombs[id]).length;
+function cloudTxt(){
+  if(!session)return '';
+  if(!navigator.onLine)return unsent()?' · ☁ hors ligne, sera sauvegardé':' · ☁ sauvegardé';
+  if(syncErr)return ' · ⚠ '+syncErr;
+  if(syncing)return ' · ☁ sauvegarde…';
+  return unsent()?' · ☁ en attente':(lastSync?' · ☁ sauvegardé '+new Date(lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');
+}
+function soon(){clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
+async function sync(){
+  if(syncing||!session||!navigator.onLine)return;
+  syncing=true;render();
+  try{
+    if(!(await fresh()))throw new Error(syncErr||'connexion');
+    // 1. envoyer ce qui a changé
+    const rows=notes.filter(n=>pushed[n.id]!==n.updated).map(n=>({id:n.id,data:n,deleted:false,updated:n.updated}))
+      .concat(Object.entries(tombs).filter(([id,t])=>pushed[id]!==-t).map(([id,t])=>({id,data:{},deleted:true,updated:t})));
+    for(let i=0;i<rows.length;i+=200){
+      const r=await fetch(SB+'/rest/v1/notes?on_conflict=user_id,id',{method:'POST',headers:H({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(rows.slice(i,i+200))});
+      if(!r.ok)throw new Error(errMsg(await r.json().catch(()=>({}))));
+    }
+    rows.forEach(r=>{pushed[r.id]=r.deleted?-r.updated:r.updated});
+    // 2. récupérer ce qui vient d'ailleurs (autre téléphone, réinstallation)
+    const r=await fetch(SB+'/rest/v1/notes?select=id,data,deleted,updated',{headers:H()});
+    if(!r.ok)throw new Error(errMsg(await r.json().catch(()=>({}))));
+    const remote=await r.json();let changed=false;
+    for(const x of remote){
+      const cur=notes.find(n=>n.id===x.id);
+      if(x.deleted){if(cur&&cur.updated<=x.updated){notes=notes.filter(n=>n.id!==x.id);changed=true}if(!tombs[x.id]||tombs[x.id]<x.updated)tombs[x.id]=x.updated;pushed[x.id]=-x.updated;continue}
+      if(tombs[x.id]&&tombs[x.id]>=x.updated)continue;
+      if(!cur){if(x.data&&typeof x.data.text==='string'){notes.push({...x.data,id:x.id});changed=true}pushed[x.id]=x.updated}
+      else if(x.updated>cur.updated){Object.assign(cur,x.data,{id:x.id});pushed[x.id]=x.updated;changed=true}
+    }
+    jset(PSK,pushed);jset(TK,tombs);if(changed)save(true);
+    lastSync=Date.now();jset(LSK,lastSync);syncErr='';
+  }catch(e){if(navigator.onLine)syncErr=e.message==='connexion'?'Reconnecte-toi pour continuer la sauvegarde.':'Sauvegarde en ligne impossible pour le moment';console.error(e)}
+  syncing=false;render();
+  if(session&&unsent()&&!syncErr)soon();
+}
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(unsent())sync()},60000);
+
+/* compte */
+function accView(){
+  $('accOut').hidden=!!session;$('accIn2').hidden=!session;
+  if(session)$('accWho').textContent=`Connectée : ${session.email||''}. Tes notes sont sauvegardées en ligne automatiquement dès que tu as du réseau.`;
+}
+const openAcc=()=>{accView();$('accP').textContent=navigator.onLine?'':'Il faut du réseau pour te connecter la première fois.';$('dAcc').showModal()};
+$('bAcc').onclick=openAcc;$('banGo').onclick=openAcc;$('accX').onclick=()=>$('dAcc').close();
+const creds=()=>{const email=$('accEm').value.trim(),password=$('accPw').value;if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Mets une adresse e-mail valide.');if(password.length<8)throw new Error('Le mot de passe doit faire au moins 8 caractères.');return {email,password}};
+$('fAcc').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{const c=creds();$('accP').textContent='Connexion…';
+    setSession(await auth('token?grant_type=password',c));$('accPw').value='';
+    pushed={};jset(PSK,pushed);syncErr='';accView();$('accP').textContent='Connectée ! Je récupère et sauvegarde tes notes…';
+    await sync();$('accP').textContent=syncErr||'C’est bon, tes notes sont sauvegardées en ligne.';
+  }catch(err){$('accP').textContent=err.message}
+});
+$('accUp').onclick=async()=>{
+  try{const c=creds();$('accP').textContent='Création du compte…';
+    const j=await auth('signup?redirect_to='+encodeURIComponent(location.href.split('#')[0]),c);
+    if(j.access_token){setSession(j);$('accPw').value='';pushed={};accView();await sync();$('accP').textContent='Compte créé, tes notes sont sauvegardées en ligne.'}
+    else $('accP').textContent='Compte créé ! Ouvre le mail de confirmation, touche le lien, puis reviens ici et touche « Me connecter ».';
+  }catch(err){$('accP').textContent=err.message}
+};
+$('accSync').onclick=async()=>{$('accP').textContent='Sauvegarde…';await sync();$('accP').textContent=syncErr||'Tout est sauvegardé.'};
+$('accOff').onclick=()=>{
+  if(unsent()&&$('accOff').dataset.sure!=='1'){$('accOff').dataset.sure='1';$('accOff').textContent='Des notes ne sont pas encore envoyées : confirmer ?';return}
+  $('accOff').dataset.sure='';$('accOff').textContent='Me déconnecter';
+  session=null;localStorage.removeItem(SK);accView();render();$('accP').textContent='Déconnectée. Tes notes restent sur ce téléphone.';
+};
+
+/* ---------- démarrage ---------- */
+load();render();lock();sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
