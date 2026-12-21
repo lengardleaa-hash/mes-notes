@@ -15,6 +15,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mut:light-dark(#8a8a8e,#98989f);--line:light-dark(#e5e5ea,#2c2c2e);--fill:light-dark(#e9e9ee,#2c2c2e);--y:#ffcc00;--acc:light-dark(#007aff,#0a84ff);--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--H:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--H);overflow-x:clip;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.1}
@@ -71,21 +72,31 @@ main{padding-bottom:40px}
 .sh h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .sh span{color:var(--mut);font-size:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:28px}
-.tile{background:var(--card);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);text-align:left}
+.tile{background:var(--c);color:var(--tc);border-radius:20px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px color-mix(in srgb,var(--c) 30%,transparent);text-align:left}
 .tile .tt{display:flex;justify-content:space-between;align-items:flex-start}
-.tile .em{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:20px}
+.tile .em{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;font-size:21px}
 .tile .n{font-size:28px;font-weight:700;letter-spacing:-.02em}
 .tile h3{font-size:15.5px;font-weight:600}
-.tile small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{display:block;opacity:.8;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid{columns:280px;column-gap:12px}
-.note{break-inside:avoid;margin:0 0 12px;background:var(--card);border-radius:18px;padding:14px 16px;cursor:pointer;position:relative;box-shadow:var(--sh)}
+.note{break-inside:avoid;margin:0 0 12px;background:color-mix(in srgb,var(--c) 9%,var(--card));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);border-radius:18px;padding:14px 16px;cursor:pointer;position:relative;box-shadow:var(--sh)}
 .note .m{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);margin-bottom:8px;padding-right:34px}
 .pill{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .note h3{font-size:16.5px;font-weight:650;margin-bottom:3px}
-.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;color:color-mix(in srgb,var(--ink) 80%,transparent);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .note .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .note .tg span{font-size:12.5px;color:var(--mut)}
 .note .tg span::before{content:"#"}
+.note.long::after{content:"Lire la suite →";display:block;margin-top:8px;font-size:13.5px;font-weight:650;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.note a,.rdx a{color:var(--acc);text-decoration:underline;overflow-wrap:anywhere}
+#dRd{width:min(680px,calc(100% - 16px));max-height:88vh}
+.rd{gap:14px}
+.rdm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.rdt h2{margin-bottom:8px}
+.rdx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.6}
+.rd>.acts{position:sticky;bottom:-18px;background:var(--card);padding:10px 0 4px;margin-top:6px}
+.spl{display:flex;flex-direction:column;gap:10px;background:var(--fill);border-radius:14px;padding:12px}
+.spl select{background:var(--card)}
 .note.done h3,.note.done p{text-decoration:line-through;opacity:.5}
 .note .ck{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-size:14px;font-weight:700;color:#fff}
 .note.done .ck{background:#34c759;border-color:#34c759}
@@ -158,12 +169,32 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <ol>
     <li>Dans Notes, ouvre une note, sélectionne tout le texte et copie.</li>
     <li>Colle ici. Tu peux coller plusieurs notes à la suite.</li>
-    <li>Sépare chaque note par deux lignes vides ou par une ligne ---</li>
   </ol>
   <textarea id="impT" placeholder="Colle tes notes ici…" aria-label="Notes à importer"></textarea>
+  <label>Comment séparer les notes ?<select id="impM">
+    <option value="vide">Une note à chaque ligne vide</option>
+    <option value="ligne">Une note par ligne</option>
+    <option value="tiret">Une note à chaque ligne ---</option>
+    <option value="une">Tout dans une seule note</option>
+  </select></label>
   <div class="prog" id="impP"></div>
   <div class="acts"><button type="button" id="impX">Fermer</button><button type="submit" class="pri">Importer et ranger</button></div>
 </form></dialog>
+
+<dialog id="dRd"><div class="dl rd">
+  <div class="rdm" id="rdM"></div>
+  <div class="rdt" id="rdT"></div>
+  <div id="rdSp" hidden class="spl">
+    <label>Découper cette note<select id="rdSm">
+      <option value="vide">Une note à chaque ligne vide</option>
+      <option value="ligne">Une note par ligne</option>
+      <option value="tiret">Une note à chaque ligne ---</option>
+    </select></label>
+    <div class="prog" id="rdSp2"></div>
+    <div class="acts l"><button type="button" class="pri" id="rdSgo">Découper</button><button type="button" id="rdSx">Annuler</button></div>
+  </div>
+  <div class="acts" id="rdA"><button type="button" id="rdCut">Découper</button><button type="button" id="rdEd">Modifier</button><button type="button" class="pri" id="rdX">Fermer</button></div>
+</div></dialog>
 
 <dialog id="dEd"><form class="dl" id="fEd">
   <h2>Modifier la note</h2>
@@ -237,6 +268,7 @@ const KINDS={idee:'Idée',tache:'À faire',info:'Info',lien:'Lien',reflexion:'R�
 const PAL=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#ff375f','#40c8e0','#5e5ce6','#ffcc00','#ac8e68','#64d2ff','#32ade6'];
 const FIX={'Travail':'#0a84ff','Sport':'#30d158','Courses':'#ff9f0a','Maison':'#ac8e68','Santé':'#ff453a','Argent':'#32ade6','Idées':'#ffcc00','Loisirs':'#bf5af2','Famille & amis':'#ff375f'};
 const EMO={'Travail':'📚','Sport':'🏃‍♀️','Courses':'🛒','Maison':'🏠','Santé':'🩺','Argent':'💶','Idées':'💡','Loisirs':'🎬','Famille & amis':'💛','Non classé':'📝'};
+const onC=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>165?'#1c1c1e':'#fff'};
 const emojiOf=c=>EMO[c]||(notes.find(n=>n.cat===c&&n.emoji)||{}).emoji||'📝';
 const NC='Non classé';
 const LK='mes-notes-v1',PK='mes-notes-code',MK='mes-notes-modele';
@@ -253,13 +285,13 @@ function save(fromSync){try{localStorage.setItem(LK,JSON.stringify(notes));if(!f
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- classement automatique sur le téléphone ---------- */
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const norm=s=>s.toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const STOP=new Set('le la les un une des de du d l et ou a au aux en dans pour par sur avec sans ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs je tu il elle on nous vous ils elles me te se y ne pas plus que qui quoi est sont etre avoir ai as avait fait faire tres bien tout tous toute toutes mais donc car si comme quand alors aussi encore deja demain hier aujourd hui c j n s qu'
 .split(' '));
 const words=s=>norm(s).replace(/https?:\S+/g,' lien ').split(/[^a-z0-9€]+/).filter(w=>w.length>2&&!STOP.has(w));
 const SEED={
  'Travail':'cours eleve eleves classe classes seance sequence evaluation college lycee reunion conseil prof profs eps bulletin copie copies notation bareme principal parents inspection cdi salle gymnase segpa 6e 5e 4e 3e 2nde progression cycle rentree stage',
- 'Sport':'entrainement ultimate natation crawl nage piscine course footing muscu musculation match tournoi frisbee velo yoga etirement cardio acrosport gym gymnastique handler competition seance_sport',
+ 'Sport':'entrainement ultimate natation crawl nage piscine courir running footing muscu musculation match tournoi frisbee velo yoga etirement cardio acrosport gym gymnastique handler competition seance_sport',
  'Courses':'acheter courses lait pain oeufs fromage supermarche carrefour leclerc lidl marche fruits legumes beurre pates riz cafe shampoing liste_courses',
  'Maison':'appart appartement maison menage travaux meuble ikea facture loyer electricite peinture deco cuisine salon chambre lessive jardin plombier',
  'Santé':'medecin docteur rdv dentiste kine osteo medicament ordonnance pharmacie sommeil douleur genou dos vaccin mutuelle',
@@ -334,17 +366,17 @@ function render(){
   if(!filter&&!query&&notes.length){
     $('over').innerHTML=`<div class="sh"><h2>Catégories</h2><span>${G.length}</span></div><div class="tiles">`+
       G.map(([c,l])=>{const last=l.slice().sort((a,b)=>b.created-a.created)[0];
-        return `<button type="button" class="tile" style="--c:${colorOf(c)}" data-c="${esc(c)}"><div class="tt"><span class="em">${esc(emojiOf(c))}</span><span class="n">${l.length}</span></div><div><h3>${esc(c)}</h3><small>${esc(last.title||last.text.split('\n')[0])}</small></div></button>`}).join('')+`</div>`;
+        return `<button type="button" class="tile" style="--c:${colorOf(c)};--tc:${onC(colorOf(c))}" data-c="${esc(c)}"><div class="tt"><span class="em">${esc(emojiOf(c))}</span><span class="n">${l.length}</span></div><div><h3>${esc(c)}</h3><small>${esc(last.title||last.text.split('\n')[0])}</small></div></button>`}).join('')+`</div>`;
   }else $('over').innerHTML='';
   const V=visible();
   $('lt').textContent=filter||(query?'Résultats':'Récentes');
   $('lc').textContent=V.length+' note'+(V.length>1?'s':'');
   if(!notes.length){$('grid').innerHTML=`<div class="empty"><h2>Aucune note pour l'instant</h2><p>Écris ta première note juste au-dessus, ou ouvre le menu ⋯ pour importer tes notes Apple.</p></div>`;return}
   if(!V.length){$('grid').innerHTML=`<div class="empty"><p>Rien ne correspond.</p></div>`;return}
-  $('grid').innerHTML=V.map(n=>`<article class="note${n.done?' done':''}" tabindex="0" data-id="${esc(n.id)}">
+  $('grid').innerHTML=V.map(n=>`<article class="note${n.done?' done':''}${n.text.length>320||n.text.split('\n').length>8?' long':''}" style="--c:${colorOf(n.cat||NC)}" tabindex="0" data-id="${esc(n.id)}">
       ${n.kind==='tache'?`<button class="ck" data-ck="${esc(n.id)}" aria-label="${n.done?'Marquer à faire':'Marquer fait'}">${n.done?'✓':''}</button>`:''}
       <div class="m"><span class="pill" style="--c:${colorOf(n.cat||NC)}">${esc(emojiOf(n.cat||NC))} ${esc(n.cat||NC)}</span><span>${esc(KINDS[n.kind]||'Info')} · ${fmt(n.created)}</span></div>
-      ${(()=>{const t=n.text.trim();if(n.titleManual&&n.title)return `<h3>${esc(n.title)}</h3><p>${esc(t)}</p>`;const i=t.indexOf('\n');return i<0?`<h3>${esc(t)}</h3>`:`<h3>${esc(t.slice(0,i).replace(/^[-•*–\s]+/,''))}</h3><p>${esc(t.slice(i+1).trim())}</p>`})()}
+      ${(()=>{const t=n.text.trim();if(n.titleManual&&n.title)return `<h3>${esc(n.title)}</h3><p>${linkify(t)}</p>`;const i=t.indexOf('\n');return i<0?`<h3>${linkify(t)}</h3>`:`<h3>${linkify(t.slice(0,i).replace(/^[-•*–\s]+/,''))}</h3><p>${linkify(t.slice(i+1).trim())}</p>`})()}
       ${(n.tags||[]).length?`<div class="tg">${n.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
     </article>`).join('');
 }
@@ -364,12 +396,35 @@ function openEd(id){
   $('edTi').value=n.title||'';$('edTx').value=n.text;$('edCa').value=n.cat||NC;$('edKi').value=n.kind||'info';
   $('dEd').showModal();
 }
+const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+let reading=null;
+function openRd(id){
+  const n=notes.find(x=>x.id===id);if(!n)return;reading=n;
+  $('rdM').innerHTML=`<span class="pill" style="--c:${colorOf(n.cat||NC)}">${esc(emojiOf(n.cat||NC))} ${esc(n.cat||NC)}</span><span>${esc(KINDS[n.kind]||'Info')} · ${new Date(n.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</span>`;
+  $('rdT').innerHTML=(n.titleManual&&n.title?`<h2>${esc(n.title)}</h2>`:'')+`<div class="rdx">${linkify(n.text.trim())}</div>`;
+  const cuttable=split(n.text,'vide').length>1||split(n.text,'ligne').length>2;
+  $('rdCut').hidden=!cuttable;$('rdSp').hidden=true;$('rdA').hidden=false;
+  $('dRd').showModal();$('dRd').scrollTop=0;
+}
+$('rdX').onclick=()=>$('dRd').close();
+$('rdEd').onclick=()=>{const id=reading.id;$('dRd').close();openEd(id)};
+const cutPrev=()=>{const k=split(reading.text,$('rdSm').value).length;$('rdSp2').textContent=`${k} note${k>1?'s':''} seront créée${k>1?'s':''}`};
+$('rdCut').onclick=()=>{$('rdSm').value=bestMode(reading.text)==='une'?'ligne':bestMode(reading.text);cutPrev();$('rdSp').hidden=false;$('rdA').hidden=true};
+$('rdSm').onchange=cutPrev;$('rdSx').onclick=()=>{$('rdSp').hidden=true;$('rdA').hidden=false};
+$('rdSgo').onclick=()=>{
+  const parts=split(reading.text,$('rdSm').value);if(parts.length<2)return;
+  const now=Date.now(),M=model(),base=reading.created||now;
+  parts.forEach((text,i)=>notes.push(classify({id:uid()+i,text,done:false,created:base-i,updated:now},M)));
+  tombs[reading.id]=now;jset(TK,tombs);notes=notes.filter(n=>n.id!==reading.id);
+  save();render();$('dRd').close();toast(`${parts.length} notes créées et rangées`);
+};
 $('grid').addEventListener('click',e=>{
+  if(e.target.closest('a'))return;
   const ck=e.target.closest('[data-ck]');
   if(ck){e.stopPropagation();const n=notes.find(x=>x.id===ck.dataset.ck);if(n){n.done=!n.done;n.updated=Date.now();save();render()}return}
-  const a=e.target.closest('.note');if(a)openEd(a.dataset.id);
+  const a=e.target.closest('.note');if(a)openRd(a.dataset.id);
 });
-$('grid').addEventListener('keydown',e=>{const a=e.target.closest('.note');if(a&&e.key==='Enter'&&e.target===a)openEd(a.dataset.id)});
+$('grid').addEventListener('keydown',e=>{const a=e.target.closest('.note');if(a&&e.key==='Enter'&&e.target===a)openRd(a.dataset.id)});
 $('edX').onclick=()=>$('dEd').close();
 $('fEd').addEventListener('submit',e=>{
   e.preventDefault();if(!editing)return;
@@ -385,17 +440,28 @@ $('dEd').addEventListener('close',()=>{$('edDel').dataset.sure='';$('edDel').tex
 /* import de texte */
 $('bImp').onclick=()=>{$('impP').textContent='';$('dImp').showModal()};
 $('impX').onclick=()=>$('dImp').close();
-function split(t){
-  t=t.replace(/\r/g,'');
-  if(/^\s*-{3,}\s*$/m.test(t))return t.split(/^\s*-{3,}\s*$/m).map(s=>s.trim()).filter(Boolean);
-  let p=t.split(/\n\s*\n\s*\n/);if(p.length===1)p=t.split(/\n\s*\n/);
+function split(t,mode){
+  t=t.replace(/\r/g,'').replace(/\u00a0/g,' ');
+  let p;
+  if(mode==='une')p=[t];
+  else if(mode==='tiret')p=t.split(/^\s*-{3,}\s*$/m);
+  else if(mode==='ligne')p=t.split('\n');
+  else p=t.split(/\n[ \t]*\n/);
   return p.map(s=>s.trim()).filter(Boolean);
 }
+const bestMode=t=>/^\s*-{3,}\s*$/m.test(t)?'tiret':(/\n[ \t]*\n/.test(t)?'vide':(t.trim().split('\n').length>1?'ligne':'une'));
+function impPreview(auto){
+  const t=$('impT').value;if(auto&&t.trim())$('impM').value=bestMode(t);
+  const n=split(t,$('impM').value).length;
+  $('impP').textContent=t.trim()?`${n} note${n>1?'s':''} seront créée${n>1?'s':''}`:'';
+}
+$('impT').addEventListener('input',()=>impPreview(!$('impM').dataset.touched));
+$('impM').addEventListener('change',()=>{$('impM').dataset.touched='1';impPreview(false)});
 $('fImp').addEventListener('submit',e=>{
-  e.preventDefault();const parts=split($('impT').value);if(!parts.length){$('impP').textContent='Colle d’abord tes notes.';return}
+  e.preventDefault();const parts=split($('impT').value,$('impM').value);if(!parts.length){$('impP').textContent='Colle d’abord tes notes.';return}
   const now=Date.now(),M=model();
   parts.forEach((text,i)=>notes.push(classify({id:uid()+i,text,done:false,created:now-i,updated:now},M)));
-  save();render();$('impT').value='';
+  save();render();$('impT').value='';delete $('impM').dataset.touched;
   $('impP').textContent=`${parts.length} note${parts.length>1?'s':''} importée${parts.length>1?'s':''} et rangée${parts.length>1?'s':''}.`;
   setTimeout(()=>$('dImp').close(),1000);
 });
