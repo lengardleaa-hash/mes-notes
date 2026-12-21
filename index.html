@@ -250,6 +250,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <h2>Modifier la note</h2>
   <label>Titre<input id="edTi"></label>
   <label>Texte<textarea id="edTx"></textarea></label>
+  <button type="button" class="btn" id="edCk">☑️ Mettre en cases à cocher</button>
   <div class="row2">
     <label>Catégorie<input id="edCa" list="catList"></label>
     <label>Type<select id="edKi"></select></label>
@@ -506,13 +507,24 @@ $('q').addEventListener('input',e=>{query=e.target.value.trim();render()});
 addEventListener('online',render);addEventListener('offline',render);
 
 let editing=null,edPhotos=[],edNew=[],edSaved=false;
+const isHead=l=>/:\s*$/.test(l)&&l.length<=60&&!/^\s*[-•*–]/.test(l);
+function ckLabel(){const A=$('edTx').value.split('\n'),L=A.filter((l,i)=>l.trim()&&!isHead(l)&&!(editing&&i===A.findIndex(x=>x.trim())&&!editing.titleManual&&!/^\s*[-*]\s*\[/.test(l)));$('edCk').textContent=L.length&&L.every(l=>/^\s*[-*]\s*\[( |x|X)\]/.test(l))?'☰ Enlever les cases à cocher':'☑️ Mettre en cases à cocher'}
+$('edTx').addEventListener('input',ckLabel);
+$('edCk').onclick=()=>{
+  const L=$('edTx').value.split('\n'),body=L.filter((l,i)=>l.trim()&&!isHead(l)&&!(i===L.findIndex(x=>x.trim())&&!editing.titleManual&&!/^\s*[-*]\s*\[/.test(l)));
+  const all=body.length&&body.every(l=>/^\s*[-*]\s*\[( |x|X)\]/.test(l));
+  const first=L.findIndex(l=>l.trim()),ti=$('edTi').value.trim(),keepFirst=!editing.titleManual&&first>=0&&(!ti||ti===L[first].trim()||L[first].trim().startsWith(ti.replace(/…$/,'')));
+  $('edTx').value=L.map((l,i)=>{if(!l.trim()||isHead(l)||(keepFirst&&i===first&&!all))return l;
+    return all?l.replace(/^\s*[-*]\s*\[( |x|X)\]\s?/,'- '):(/^\s*[-*]\s*\[( |x|X)\]/.test(l)?l:'- [ ] '+l.replace(/^\s*[-•*–]\s+/,''))}).join('\n');
+  ckLabel();
+};
 $('edPh').addEventListener('change',async e=>{const ids=await addFiles([...e.target.files]);e.target.value='';edNew.push(...ids);edPhotos.push(...ids);thumbs(edPhotos,'edTh')});
 $('edTh').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){edPhotos=edPhotos.filter(x=>x!==b.dataset.rm);thumbs(edPhotos,'edTh')}});
 $('edKi').innerHTML=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 function openEd(id){
   const n=notes.find(x=>x.id===id);if(!n)return;editing=n;
   $('edTi').value=n.title||'';$('edTx').value=n.text;$('edCa').value=n.cat||NC;$('edKi').value=n.kind||'info';
-  edPhotos=[...(n.photos||[])];edNew=[];edSaved=false;thumbs(edPhotos,'edTh');
+  edPhotos=[...(n.photos||[])];edNew=[];edSaved=false;thumbs(edPhotos,'edTh');ckLabel();
   $('dEd').showModal();
 }
 
