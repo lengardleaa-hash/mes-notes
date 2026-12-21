@@ -83,11 +83,6 @@ main{padding-bottom:40px}
 .note .m{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);margin-bottom:8px;padding-right:34px}
 .pill{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .note h3{font-size:16.5px;font-weight:650;margin-bottom:3px}
-.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.note .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.note .tg span{font-size:12.5px;color:var(--mut)}
-.note .tg span::before{content:"#"}
-.note.long::after{content:"Lire la suite →";display:block;margin-top:8px;font-size:13.5px;font-weight:650;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .note a,.rdx a{color:var(--acc);text-decoration:underline;overflow-wrap:anywhere}
 #dRd{width:min(680px,calc(100% - 16px));max-height:88vh}
 .rd{gap:14px}
@@ -97,6 +92,40 @@ main{padding-bottom:40px}
 .rd>.acts{position:sticky;bottom:-18px;background:var(--card);padding:10px 0 4px;margin-top:6px}
 .spl{display:flex;flex-direction:column;gap:10px;background:var(--fill);border-radius:14px;padding:12px}
 .spl select{background:var(--card)}
+.grp{margin-bottom:26px}
+.gh{display:flex;align-items:center;gap:10px;width:100%;margin:0 2px 10px;text-align:left}
+.gh .em,.fh .em{width:34px;height:34px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:17px;flex:none}
+.gh h2{font-size:21px;font-weight:750;letter-spacing:-.01em;flex:1}
+.gh span:last-child{color:var(--mut);font-size:15px;font-weight:600}
+.fh{display:flex;align-items:center;gap:14px;background:var(--c);color:var(--tc);border-radius:22px;padding:16px;margin-bottom:16px}
+.fh .em{width:48px;height:48px;font-size:24px;background:rgba(255,255,255,.28)}
+.fh div{flex:1}.fh h2{font-size:24px;font-weight:800}.fh small{opacity:.85;font-size:14px}
+.fx{background:rgba(255,255,255,.28);color:inherit;border-radius:999px;padding:0 14px;height:36px;font-weight:650;font-size:14px}
+.note h3{font-size:17px;font-weight:700;margin:2px 0 6px;letter-spacing:-.01em}
+.note .m .dt{margin-left:auto}
+.pill{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.prog2{font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--fill);color:var(--ink)}
+.prog2.full{background:#34c759;color:#fff}
+.body{max-height:290px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);font-size:15px;line-height:1.45}
+.body:not(:has(> :nth-child(9))){-webkit-mask-image:none;mask-image:none}
+.ln,.li,.sub,.tot{overflow-wrap:anywhere}
+.li{position:relative;padding-left:16px;margin:2px 0}
+.li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.sub{font-weight:700;margin-top:4px;color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+.gap{height:8px}
+.tot{font-weight:700;margin-top:4px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,transparent);display:inline-block}
+.cb{display:flex;align-items:flex-start;gap:10px;padding:4px 0;cursor:pointer}
+.cb input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 60%,var(--mut));margin:0;flex:none;display:grid;place-items:center;background:var(--card)}
+.cb input:checked{background:var(--c);border-color:var(--c)}
+.cb input:checked::after{content:"✓";color:#fff;font-size:13px;font-weight:800}
+.cb.on span{text-decoration:line-through;opacity:.5}
+a.lk{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;margin:2px 0;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);text-decoration:none;font-weight:600;font-size:14px}
+.hid{color:var(--mut);font-weight:600;font-size:14px;padding:6px 0 2px}
+.rdx{font-size:16.5px;line-height:1.55}
+.dl label.cb{flex-direction:row;font-size:inherit;font-weight:400;color:var(--ink);gap:12px}
+.rdx .cb{padding:7px 0}
+.rdx .cb input{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 60%,var(--mut));background:var(--card)}
+.rdx .cb input:checked{background:var(--c);border-color:var(--c)}
 .note.done h3,.note.done p{text-decoration:line-through;opacity:.5}
 .note .ck{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-size:14px;font-weight:700;color:#fff}
 .note.done .ck{background:#34c759;border-color:#34c759}
@@ -158,10 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <button type="submit" class="send" aria-label="Ajouter la note"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
   </form>
   <section id="over"></section>
-  <section>
-    <div class="sh"><h2 id="lt">Toutes les notes</h2><span id="lc"></span></div>
-    <div class="grid" id="grid"></div>
-  </section>
+  <div id="grid"></div>
 </main>
 
 <dialog id="dImp"><form class="dl" id="fImp">
@@ -174,7 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <label>Comment séparer les notes ?<select id="impM">
     <option value="vide">Une note à chaque ligne vide</option>
     <option value="ligne">Une note par ligne</option>
-    <option value="tiret">Une note à chaque ligne ---</option>
+    <option value="tiret">Une note à chaque ligne de tirets (— ou ---)</option>
     <option value="une">Tout dans une seule note</option>
   </select></label>
   <div class="prog" id="impP"></div>
@@ -188,7 +214,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <label>Découper cette note<select id="rdSm">
       <option value="vide">Une note à chaque ligne vide</option>
       <option value="ligne">Une note par ligne</option>
-      <option value="tiret">Une note à chaque ligne ---</option>
+      <option value="tiret">Une note à chaque ligne de tirets (— ou ---)</option>
     </select></label>
     <div class="prog" id="rdSp2"></div>
     <div class="acts l"><button type="button" class="pri" id="rdSgo">Découper</button><button type="button" id="rdSx">Annuler</button></div>
@@ -266,8 +292,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KINDS={idee:'Idée',tache:'À faire',info:'Info',lien:'Lien',reflexion:'Réflexion',liste:'Liste'};
 const PAL=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#ff375f','#40c8e0','#5e5ce6','#ffcc00','#ac8e68','#64d2ff','#32ade6'];
-const FIX={'Travail':'#0a84ff','Sport':'#30d158','Courses':'#ff9f0a','Maison':'#ac8e68','Santé':'#ff453a','Argent':'#32ade6','Idées':'#ffcc00','Loisirs':'#bf5af2','Famille & amis':'#ff375f'};
-const EMO={'Travail':'📚','Sport':'🏃‍♀️','Courses':'🛒','Maison':'🏠','Santé':'🩺','Argent':'💶','Idées':'💡','Loisirs':'🎬','Famille & amis':'💛','Non classé':'📝'};
+const FIX={'Collège':'#0a84ff','Gym':'#30d158','Mémoire':'#5e5ce6','Codes & identifiants':'#636366','Cadeaux & envies':'#ff375f','Maison de rêve':'#40c8e0','Travail':'#0a84ff','Sport':'#30d158','Courses':'#ff9f0a','Maison':'#ac8e68','Santé':'#ff453a','Argent':'#32ade6','Idées':'#ffcc00','Loisirs':'#bf5af2','Famille & amis':'#ff375f'};
+const EMO={'Collège':'🏫','Gym':'🤸‍♀️','Mémoire':'🎓','Codes & identifiants':'🔐','Cadeaux & envies':'🎁','Maison de rêve':'🏡','Travail':'📚','Sport':'🏃‍♀️','Courses':'🛒','Maison':'🏠','Santé':'🩺','Argent':'💶','Idées':'💡','Loisirs':'🎬','Famille & amis':'💛','Non classé':'📝'};
 const onC=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>165?'#1c1c1e':'#fff'};
 const emojiOf=c=>EMO[c]||(notes.find(n=>n.cat===c&&n.emoji)||{}).emoji||'📝';
 const NC='Non classé';
@@ -290,9 +316,13 @@ const STOP=new Set('le la les un une des de du d l et ou a au aux en dans pour p
 .split(' '));
 const words=s=>norm(s).replace(/https?:\S+/g,' lien ').split(/[^a-z0-9€]+/).filter(w=>w.length>2&&!STOP.has(w));
 const SEED={
- 'Travail':'cours eleve eleves classe classes seance sequence evaluation college lycee reunion conseil prof profs eps bulletin copie copies notation bareme principal parents inspection cdi salle gymnase segpa 6e 5e 4e 3e 2nde progression cycle rentree stage',
- 'Sport':'entrainement ultimate natation crawl nage piscine courir running footing muscu musculation match tournoi frisbee velo yoga etirement cardio acrosport gym gymnastique handler competition seance_sport',
- 'Courses':'acheter courses lait pain oeufs fromage supermarche carrefour leclerc lidl marche fruits legumes beurre pates riz cafe shampoing liste_courses',
+ 'Collège':'pai cours eleve eleves classe classes seance sequence evaluation college lycee reunion conseil prof profs eps bulletin copie copies notation bareme principal parents inspection cdi salle gymnase segpa 6e 5e 4e 3e 2nde progression cycle rentree stage',
+ 'Gym':'gym gymnastique compet competition justaucorps maniques strap poutre barres sol saut agres club juge enchainement',
+ 'Sport':'entrainement ultimate natation crawl nage piscine courir running footing match tournoi frisbee velo yoga etirement cardio handler seance_sport',
+ 'Mémoire':'memoire soutenance redaction diaporama master meef jury rendu',
+ 'Codes & identifiants':'code codes mdp identifiant identifiants login password numen matricule wifi pin',
+ 'Cadeaux & envies':'cadeau cadeaux offrir envie envies jellycat noel anniversaire wishlist',
+ 'Courses':'courses lait pain oeufs fromage supermarche carrefour leclerc lidl marche fruits legumes beurre pates riz cafe shampoing liste_courses',
  'Maison':'appart appartement maison menage travaux meuble ikea facture loyer electricite peinture deco cuisine salon chambre lessive jardin plombier',
  'Santé':'medecin docteur rdv dentiste kine osteo medicament ordonnance pharmacie sommeil douleur genou dos vaccin mutuelle',
  'Argent':'€ euros payer paiement budget banque virement epargne impot impots remboursement salaire prix cout',
@@ -363,28 +393,27 @@ function render(){
   $('chips').innerHTML=`<button class="chip" data-c="" aria-pressed="${!filter}">Tout <b>${notes.length}</b></button>`+
     G.map(([c,l])=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${filter===c}">${esc(emojiOf(c))} ${esc(c)} <b>${l.length}</b></button>`).join('');
   $('catList').innerHTML=[...new Set([...G.map(([c])=>c),...Object.keys(SEED)])].map(c=>`<option value="${esc(c)}">`).join('');
-  if(!filter&&!query&&notes.length){
-    $('over').innerHTML=`<div class="sh"><h2>Catégories</h2><span>${G.length}</span></div><div class="tiles">`+
-      G.map(([c,l])=>{const last=l.slice().sort((a,b)=>b.created-a.created)[0];
-        return `<button type="button" class="tile" style="--c:${colorOf(c)};--tc:${onC(colorOf(c))}" data-c="${esc(c)}"><div class="tt"><span class="em">${esc(emojiOf(c))}</span><span class="n">${l.length}</span></div><div><h3>${esc(c)}</h3><small>${esc(last.title||last.text.split('\n')[0])}</small></div></button>`}).join('')+`</div>`;
-  }else $('over').innerHTML='';
-  const V=visible();
-  $('lt').textContent=filter||(query?'Résultats':'Récentes');
-  $('lc').textContent=V.length+' note'+(V.length>1?'s':'');
-  if(!notes.length){$('grid').innerHTML=`<div class="empty"><h2>Aucune note pour l'instant</h2><p>Écris ta première note juste au-dessus, ou ouvre le menu ⋯ pour importer tes notes Apple.</p></div>`;return}
-  if(!V.length){$('grid').innerHTML=`<div class="empty"><p>Rien ne correspond.</p></div>`;return}
-  $('grid').innerHTML=V.map(n=>`<article class="note${n.done?' done':''}${n.text.length>320||n.text.split('\n').length>8?' long':''}" style="--c:${colorOf(n.cat||NC)}" tabindex="0" data-id="${esc(n.id)}">
-      ${n.kind==='tache'?`<button class="ck" data-ck="${esc(n.id)}" aria-label="${n.done?'Marquer à faire':'Marquer fait'}">${n.done?'✓':''}</button>`:''}
-      <div class="m"><span class="pill" style="--c:${colorOf(n.cat||NC)}">${esc(emojiOf(n.cat||NC))} ${esc(n.cat||NC)}</span><span>${esc(KINDS[n.kind]||'Info')} · ${fmt(n.created)}</span></div>
-      ${(()=>{const t=n.text.trim();if(n.titleManual&&n.title)return `<h3>${esc(n.title)}</h3><p>${linkify(t)}</p>`;const i=t.indexOf('\n');return i<0?`<h3>${linkify(t)}</h3>`:`<h3>${linkify(t.slice(0,i).replace(/^[-•*–\s]+/,''))}</h3><p>${linkify(t.slice(i+1).trim())}</p>`})()}
-      ${(n.tags||[]).length?`<div class="tg">${n.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
-    </article>`).join('');
+  const sort=l=>l.slice().sort((a,b)=>(!!a.done-!!b.done)||(b.created-a.created));
+  if(!notes.length){$('over').innerHTML='';$('grid').innerHTML=`<div class="empty"><h2>Aucune note pour l'instant</h2><p>Écris ta première note juste au-dessus, ou ouvre le menu ⋯ pour importer tes notes Apple.</p></div>`;return}
+  if(query){
+    $('over').innerHTML='';const V=visible();
+    $('grid').innerHTML=`<div class="sh"><h2>Résultats</h2><span>${V.length}</span></div>`+(V.length?`<div class="grid">${V.map(card).join('')}</div>`:`<div class="empty"><p>Rien ne correspond.</p></div>`);return;
+  }
+  if(!filter){
+    $('over').innerHTML=`<div class="tiles">`+G.map(([c,l])=>{const td=l.reduce((a,n)=>{const[d,t]=checks(n.text);return a+(t-d)},0);
+      return `<button type="button" class="tile" style="--c:${colorOf(c)};--tc:${onC(colorOf(c))}" data-c="${esc(c)}"><div class="tt"><span class="em">${esc(emojiOf(c))}</span><span class="n">${l.length}</span></div><div><h3>${esc(c)}</h3><small>${td?`${td} à cocher`:(l.length>1?l.length+' notes':'1 note')}</small></div></button>`}).join('')+`</div>`;
+    $('grid').innerHTML=G.map(([c,l])=>`<section class="grp" style="--c:${colorOf(c)}"><button type="button" class="gh" data-c="${esc(c)}"><span class="em">${esc(emojiOf(c))}</span><h2>${esc(c)}</h2><span>${l.length} ›</span></button><div class="grid">${sort(l).map(card).join('')}</div></section>`).join('');
+  }else{
+    const l=G.find(([c])=>c===filter)[1];
+    $('over').innerHTML=`<div class="fh" style="--c:${colorOf(filter)};--tc:${onC(colorOf(filter))}"><span class="em">${esc(emojiOf(filter))}</span><div><h2>${esc(filter)}</h2><small>${l.length} note${l.length>1?'s':''}</small></div><button type="button" class="fx" data-c="">Tout voir</button></div>`;
+    $('grid').innerHTML=`<div class="grid">${sort(l).map(card).join('')}</div>`;
+  }
 }
 
 /* ---------- interactions ---------- */
-const pick=c=>{filter=c;render();scrollTo({top:$('over').offsetTop-90,behavior:'smooth'})};
+const pick=c=>{filter=c;render();scrollTo({top:0,behavior:'smooth'})};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)pick(b.dataset.c)});
-$('over').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)pick(t.dataset.c)});
+$('over').addEventListener('click',e=>{const t=e.target.closest('.tile,.fx');if(t)pick(t.dataset.c)});
 $('over').addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(t.dataset.c)}});
 $('q').addEventListener('input',e=>{query=e.target.value.trim();render()});
 addEventListener('online',render);addEventListener('offline',render);
@@ -396,15 +425,52 @@ function openEd(id){
   $('edTi').value=n.title||'';$('edTx').value=n.text;$('edCa').value=n.cat||NC;$('edKi').value=n.kind||'info';
   $('dEd').showModal();
 }
-const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+
+
+const URLRE=/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g;
+const linkify=t=>esc(t).replace(URLRE,u=>{let d=u;try{d=new URL(u.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}return `<a class="lk" href="${u}" target="_blank" rel="noopener">🔗 ${esc(d)}</a>`});
+const SECRET=c=>/code|identifiant|mot de passe/i.test(c||'');
+const checks=t=>{const a=(t.match(/^\s*[-*]\s*\[( |x|X)\]/gm)||[]);return [a.filter(x=>/x/i.test(x)).length,a.length]};
+function rich(text,id,skipFirst){
+  let lines=text.replace(/\r/g,'').split('\n');const out=[];
+  lines.forEach((ln,i)=>{
+    if(skipFirst&&i===0)return;
+    let m;
+    if(m=ln.match(/^\s*[-*]\s*\[( |x|X)\]\s?(.*)$/)){const on=/x/i.test(m[1]);out.push(`<label class="cb${on?' on':''}"><input type="checkbox" data-n="${esc(id)}" data-l="${i}"${on?' checked':''}><span>${linkify(m[2])}</span></label>`)}
+    else if(m=ln.match(/^\s*[-•*–]\s+(.*)$/))out.push(`<div class="li">${linkify(m[1])}</div>`);
+    else if(m=ln.match(/^\s*(.{2,60}?)\s*:\s*$/))out.push(`<div class="sub">${linkify(m[1])}</div>`);
+    else if(!ln.trim())out.push('<div class="gap"></div>');
+    else if(m=ln.match(/^\s*=>\s*(.*)$/))out.push(`<div class="tot">${linkify(m[1])}</div>`);
+    else out.push(`<div class="ln">${linkify(ln)}</div>`);
+  });
+  while(out[0]==='<div class="gap"></div>')out.shift();
+  return out.join('');
+}
+function toggleLine(id,li){
+  const n=notes.find(x=>x.id===id);if(!n)return;
+  const L=n.text.split('\n');L[li]=L[li].replace(/\[( |x|X)\]/,m=>/x/i.test(m)?'[ ]':'[x]');
+  n.text=L.join('\n');n.updated=Date.now();save();render();if($('dRd').open&&reading&&reading.id===id)openRd(id,true);
+}
+document.addEventListener('change',e=>{const c=e.target.closest('.cb input');if(c){e.stopPropagation();toggleLine(c.dataset.n,+c.dataset.l)}});
+const titleOf=n=>n.titleManual&&n.title?n.title:(n.text.trim().split('\n')[0].replace(/^[-•*–\s]+/,'').replace(/^\[( |x|X)\]\s*/,''));
+function card(n){
+  const [d,t]=checks(n.text),c=colorOf(n.cat||NC),sec=SECRET(n.cat);
+  const own=n.titleManual&&n.title;
+  return `<article class="note${n.done?' done':''}" style="--c:${c}" tabindex="0" data-id="${esc(n.id)}">
+    <div class="m"><span class="pill">${esc(emojiOf(n.cat||NC))} ${esc(n.cat||NC)}</span>${t?`<span class="prog2${d===t?' full':''}">✓ ${d}/${t}</span>`:''}<span class="dt">${fmt(n.created)}</span></div>
+    <h3>${esc(titleOf(n))}</h3>
+    ${sec?`<div class="hid">🔒 Touche pour afficher</div>`:`<div class="body">${rich(n.text,n.id,!own)}</div>`}
+  </article>`;
+}
 let reading=null;
-function openRd(id){
+function openRd(id,keep){
   const n=notes.find(x=>x.id===id);if(!n)return;reading=n;
+  $('dRd').style.setProperty('--c',colorOf(n.cat||NC));
   $('rdM').innerHTML=`<span class="pill" style="--c:${colorOf(n.cat||NC)}">${esc(emojiOf(n.cat||NC))} ${esc(n.cat||NC)}</span><span>${esc(KINDS[n.kind]||'Info')} · ${new Date(n.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</span>`;
-  $('rdT').innerHTML=(n.titleManual&&n.title?`<h2>${esc(n.title)}</h2>`:'')+`<div class="rdx">${linkify(n.text.trim())}</div>`;
-  const cuttable=split(n.text,'vide').length>1||split(n.text,'ligne').length>2;
+  $('rdT').innerHTML=`<h2>${esc(titleOf(n))}</h2><div class="rdx">${rich(n.text,n.id,!(n.titleManual&&n.title))}</div>`;
+  const cuttable=!(n.titleManual&&n.title)&&(split(n.text,'tiret').length>1||split(n.text,'vide').length>2||(!checks(n.text)[1]&&split(n.text,'ligne').length>4));
   $('rdCut').hidden=!cuttable;$('rdSp').hidden=true;$('rdA').hidden=false;
-  $('dRd').showModal();$('dRd').scrollTop=0;
+  if(!keep){$('dRd').showModal();$('dRd').scrollTop=0}
 }
 $('rdX').onclick=()=>$('dRd').close();
 $('rdEd').onclick=()=>{const id=reading.id;$('dRd').close();openEd(id)};
@@ -419,7 +485,8 @@ $('rdSgo').onclick=()=>{
   save();render();$('dRd').close();toast(`${parts.length} notes créées et rangées`);
 };
 $('grid').addEventListener('click',e=>{
-  if(e.target.closest('a'))return;
+  const gh=e.target.closest('.gh');if(gh)return pick(gh.dataset.c);
+  if(e.target.closest('a')||e.target.closest('.cb'))return;
   const ck=e.target.closest('[data-ck]');
   if(ck){e.stopPropagation();const n=notes.find(x=>x.id===ck.dataset.ck);if(n){n.done=!n.done;n.updated=Date.now();save();render()}return}
   const a=e.target.closest('.note');if(a)openRd(a.dataset.id);
@@ -444,12 +511,12 @@ function split(t,mode){
   t=t.replace(/\r/g,'').replace(/\u00a0/g,' ');
   let p;
   if(mode==='une')p=[t];
-  else if(mode==='tiret')p=t.split(/^\s*-{3,}\s*$/m);
+  else if(mode==='tiret')p=t.split(/^\\s*[-—–]{2,}\\s*$/m);
   else if(mode==='ligne')p=t.split('\n');
   else p=t.split(/\n[ \t]*\n/);
   return p.map(s=>s.trim()).filter(Boolean);
 }
-const bestMode=t=>/^\s*-{3,}\s*$/m.test(t)?'tiret':(/\n[ \t]*\n/.test(t)?'vide':(t.trim().split('\n').length>1?'ligne':'une'));
+const bestMode=t=>/^\\s*[-—–]{2,}\\s*$/m.test(t)?'tiret':(/\n[ \t]*\n/.test(t)?'vide':(t.trim().split('\n').length>1?'ligne':'une'));
 function impPreview(auto){
   const t=$('impT').value;if(auto&&t.trim())$('impM').value=bestMode(t);
   const n=split(t,$('impM').value).length;
@@ -611,26 +678,28 @@ async function sync(){
   syncing=true;render();
   try{
     if(!(await fresh()))throw new Error(syncErr||'connexion');
-    // 1. envoyer ce qui a changé
-    const rows=notes.filter(n=>pushed[n.id]!==n.updated).map(n=>({id:n.id,data:n,deleted:false,updated:n.updated}))
-      .concat(Object.entries(tombs).filter(([id,t])=>pushed[id]!==-t).map(([id,t])=>({id,data:{},deleted:true,updated:t})));
-    for(let i=0;i<rows.length;i+=200){
-      const r=await fetch(SB+'/rest/v1/notes?on_conflict=user_id,id',{method:'POST',headers:H({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(rows.slice(i,i+200))});
-      if(!r.ok)throw new Error(errMsg(await r.json().catch(()=>({}))));
-    }
-    rows.forEach(r=>{pushed[r.id]=r.deleted?-r.updated:r.updated});
-    // 2. récupérer ce qui vient d'ailleurs (autre téléphone, réinstallation)
+    // 1. récupérer d'abord ce qui est en ligne (autre téléphone, réinstallation, tri fait ailleurs)
     const r=await fetch(SB+'/rest/v1/notes?select=id,data,deleted,updated',{headers:H()});
     if(!r.ok)throw new Error(errMsg(await r.json().catch(()=>({}))));
-    const remote=await r.json();let changed=false;
+    const remote=await r.json(),R={};let changed=false;
     for(const x of remote){
+      R[x.id]=x;
       const cur=notes.find(n=>n.id===x.id);
-      if(x.deleted){if(cur&&cur.updated<=x.updated){notes=notes.filter(n=>n.id!==x.id);changed=true}if(!tombs[x.id]||tombs[x.id]<x.updated)tombs[x.id]=x.updated;pushed[x.id]=-x.updated;continue}
+      if(x.deleted){if(cur&&(cur.updated||0)<=x.updated){notes=notes.filter(n=>n.id!==x.id);changed=true}if(!tombs[x.id]||tombs[x.id]<x.updated)tombs[x.id]=x.updated;pushed[x.id]=-x.updated;continue}
       if(tombs[x.id]&&tombs[x.id]>=x.updated)continue;
       if(!cur){if(x.data&&typeof x.data.text==='string'){notes.push({...x.data,id:x.id});changed=true}pushed[x.id]=x.updated}
-      else if(x.updated>cur.updated){Object.assign(cur,x.data,{id:x.id});pushed[x.id]=x.updated;changed=true}
+      else if(x.updated>(cur.updated||0)){Object.assign(cur,x.data,{id:x.id});pushed[x.id]=x.updated;changed=true}
     }
-    jset(PSK,pushed);jset(TK,tombs);if(changed)save(true);
+    if(changed)save(true);
+    // 2. envoyer seulement ce qui est plus récent ici
+    const rows=notes.filter(n=>!R[n.id]||(n.updated||0)>R[n.id].updated).map(n=>({id:n.id,data:n,deleted:false,updated:n.updated||Date.now()}))
+      .concat(Object.entries(tombs).filter(([id,t])=>R[id]?(!R[id].deleted&&t>R[id].updated):pushed[id]!==-t).map(([id,t])=>({id,data:{},deleted:true,updated:t})));
+    for(let i=0;i<rows.length;i+=200){
+      const w=await fetch(SB+'/rest/v1/notes?on_conflict=user_id,id',{method:'POST',headers:H({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(rows.slice(i,i+200))});
+      if(!w.ok)throw new Error(errMsg(await w.json().catch(()=>({}))));
+    }
+    rows.forEach(x=>{pushed[x.id]=x.deleted?-x.updated:x.updated});
+    jset(PSK,pushed);jset(TK,tombs);
     lastSync=Date.now();jset(LSK,lastSync);syncErr='';
   }catch(e){if(navigator.onLine)syncErr=e.message==='connexion'?'Reconnecte-toi pour continuer la sauvegarde.':'Sauvegarde en ligne impossible pour le moment';console.error(e)}
   syncing=false;render();
