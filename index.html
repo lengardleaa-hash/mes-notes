@@ -320,8 +320,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KINDS={idee:'Idée',tache:'À faire',info:'Info',lien:'Lien',reflexion:'Réflexion',liste:'Liste'};
 const PAL=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#ff375f','#40c8e0','#5e5ce6','#ffcc00','#ac8e68','#64d2ff','#32ade6'];
-const FIX={'Photos':'#ff9f0a','Collège':'#0a84ff','Gym':'#30d158','Mémoire':'#5e5ce6','Codes & identifiants':'#636366','Cadeaux & envies':'#ff375f','Maison de rêve':'#40c8e0','Travail':'#0a84ff','Sport':'#30d158','Courses':'#ff9f0a','Maison':'#ac8e68','Santé':'#ff453a','Argent':'#32ade6','Idées':'#ffcc00','Loisirs':'#bf5af2','Famille & amis':'#ff375f'};
-const EMO={'Photos':'📷','Collège':'🏫','Gym':'🤸‍♀️','Mémoire':'🎓','Codes & identifiants':'🔐','Cadeaux & envies':'🎁','Maison de rêve':'🏡','Travail':'📚','Sport':'🏃‍♀️','Courses':'🛒','Maison':'🏠','Santé':'🩺','Argent':'💶','Idées':'💡','Loisirs':'🎬','Famille & amis':'💛','Non classé':'📝'};
+const FIX={'Photos':'#ff9f0a','Cours':'#5e5ce6','Collège':'#0a84ff','Gym':'#30d158','Mémoire':'#5e5ce6','Codes & identifiants':'#636366','Cadeaux & envies':'#ff375f','Maison de rêve':'#40c8e0','Travail':'#0a84ff','Sport':'#30d158','Courses':'#ff9f0a','Maison':'#ac8e68','Santé':'#ff453a','Argent':'#32ade6','Idées':'#ffcc00','Loisirs':'#bf5af2','Famille & amis':'#ff375f'};
+const EMO={'Photos':'📷','Cours':'📖','Collège':'🏫','Gym':'🤸‍♀️','Mémoire':'🎓','Codes & identifiants':'🔐','Cadeaux & envies':'🎁','Maison de rêve':'🏡','Travail':'📚','Sport':'🏃‍♀️','Courses':'🛒','Maison':'🏠','Santé':'🩺','Argent':'💶','Idées':'💡','Loisirs':'🎬','Famille & amis':'💛','Non classé':'📝'};
 const onC=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>165?'#1c1c1e':'#fff'};
 const emojiOf=c=>EMO[c]||(notes.find(n=>n.cat===c&&n.emoji)||{}).emoji||'📝';
 const NC='Non classé';
@@ -347,12 +347,12 @@ const SEED={
  'Collège':'pai cours eleve eleves classe classes seance sequence evaluation college lycee reunion conseil prof profs eps bulletin copie copies notation bareme principal parents inspection cdi salle gymnase segpa 6e 5e 4e 3e 2nde progression cycle rentree stage',
  'Gym':'gym gymnastique compet competition justaucorps maniques strap poutre barres sol saut agres club juge enchainement',
  'Sport':'entrainement ultimate natation crawl nage piscine courir running footing match tournoi frisbee velo yoga etirement cardio handler seance_sport',
- 'Mémoire':'memoire soutenance redaction diaporama master meef jury rendu',
+ 'Cours':'memoire soutenance redaction diaporama master meef jury rendu partiel partiels examen exam fac inspe universite dossier oral ecrit revision reviser td cm',
  'Codes & identifiants':'code codes mdp identifiant identifiants login password numen matricule wifi pin',
  'Cadeaux & envies':'cadeau cadeaux offrir envie envies jellycat noel anniversaire wishlist',
  'Courses':'courses lait pain oeufs fromage supermarche carrefour leclerc lidl marche fruits legumes beurre pates riz cafe shampoing liste_courses',
  'Maison':'appart appartement maison menage travaux meuble ikea facture loyer electricite peinture deco cuisine salon chambre lessive jardin plombier',
- 'Santé':'medecin docteur rdv dentiste kine osteo medicament ordonnance pharmacie sommeil douleur genou dos vaccin mutuelle',
+ 'Santé':'medecin docteur rdv dentiste kine osteo medicament ordonnance pharmacie sommeil douleur genou dos vaccin mutuelle constantes tension glycemie frequence cardiaque spo2 secourisme',
  'Argent':'€ euros payer paiement budget banque virement epargne impot impots remboursement salaire prix cout',
  'Idées':'idee idees projet projets creer imaginer concept appli application inventer lancer',
  'Loisirs':'film films serie series livre livres lire resto restaurant voyage vacances musique concert expo sortie netflix podcast week-end weekend',
