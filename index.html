@@ -335,10 +335,20 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <button type="button" id="bBak"><span>💾</span><span>Sauvegarde</span></button>
   <button type="button" id="bCode"><span>🔒</span><span>Code d'accès</span></button>
   <button type="button" id="bAcc"><span>☁️</span><span>Compte et sauvegarde en ligne</span></button>
+  <button type="button" id="bNot"><span>🔔</span><span id="bNotT">Notifications</span></button>
   <hr><button type="button" class="close" id="mX">Fermer</button>
 </div></dialog>
 
 <dialog id="dPh"><img id="phBig" alt="Photo"><button type="button" id="phX" aria-label="Fermer">✕</button></dialog>
+
+<dialog id="dNot"><form class="dl" id="fNot">
+  <h2>🔔 Notifications</h2>
+  <p>Chaque matin à 8 h, tu reçois ce qui est à faire aujourd'hui, demain, dans 3 jours et dans une semaine, et les tâches en retard. Ça marche même quand l'appli est fermée.</p>
+  <p id="notInfo"></p>
+  <div class="acts l"><button type="button" class="pri" id="notOn">Activer les notifications</button><button type="button" id="notTest" hidden>Envoyer un test</button><button type="button" id="notOff" hidden>Désactiver</button></div>
+  <div class="prog" id="notP"></div>
+  <div class="acts"><button type="button" id="notX">Fermer</button></div>
+</form></dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -363,7 +373,7 @@ const fmt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'
 
 /* ---------- stockage sur le téléphone ---------- */
 function load(){try{notes=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){notes=[]}}
-function save(fromSync){try{localStorage.setItem(LK,JSON.stringify(notes));if(!fromSync&&typeof soon==='function')soon();return true}catch(e){toast('⚠ Mémoire pleine : télécharge une sauvegarde');return false}}
+function save(fromSync){try{localStorage.setItem(LK,JSON.stringify(notes));if(typeof badge==='function')setTimeout(badge);if(!fromSync&&typeof soon==='function')soon();return true}catch(e){toast('⚠ Mémoire pleine : télécharge une sauvegarde');return false}}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- classement automatique sur le téléphone ---------- */
@@ -940,6 +950,57 @@ $('accOff').onclick=()=>{
   session=null;localStorage.removeItem(SK);accView();render();$('accP').textContent='Déconnectée. Tes notes restent sur ce téléphone.';
 };
 
+
+/* ---------- notifications ---------- */
+const VAPID='BPSf1kZaKvsWFp3gkT_XnJeWAwEMQGv1UaI3LUDFcto8rCeZWoH1rQnrivKmF_RhsAqL6kLxDlLeklJZB1INpJg';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function curSub(){if(!pushOK())return null;const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+async function notView(){
+  const sub=await curSub().catch(()=>null),on=!!sub&&Notification.permission==='granted';
+  $('bNotT').textContent=on?'Notifications : activées':'Notifications';
+  let info='';
+  if(!standalone())info='⚠️ Ouvre l’appli depuis son icône sur l’écran d’accueil pour activer les notifications (sur iPhone, elles ne marchent pas dans Safari).';
+  else if(!pushOK())info='⚠️ Ton iPhone doit être à jour (iOS 16.4 ou plus) pour recevoir des notifications.';
+  else if(!session)info='⚠️ Connecte-toi d’abord (menu ⋯ → Compte) : c’est ta sauvegarde en ligne qui envoie les rappels.';
+  else if(Notification.permission==='denied')info='⚠️ Les notifications sont bloquées. Va dans Réglages → Notifications → Mes notes pour les autoriser.';
+  else if(on)info='✅ Activées sur ce téléphone.';
+  $('notInfo').textContent=info;
+  $('notOn').hidden=on;$('notTest').hidden=!on;$('notOff').hidden=!on;
+  $('notOn').disabled=!standalone()||!pushOK()||!session;
+}
+async function callRappels(){
+  await fresh();
+  const r=await fetch(SB+'/functions/v1/rappels',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{"test":true}'});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur');return j;
+}
+$('bNot').onclick=()=>{$('dMenu').close();$('notP').textContent='';notView();$('dNot').showModal()};
+$('notX').onclick=()=>$('dNot').close();
+$('notOn').onclick=async()=>{
+  try{
+    $('notP').textContent='Activation…';
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){$('notP').textContent='Tu n’as pas autorisé les notifications.';return notView()}
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    await fresh();
+    const r=await fetch(SB+'/rest/v1/push_subs?on_conflict=endpoint',{method:'POST',headers:H({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({endpoint:sub.endpoint,sub:sub.toJSON()})});
+    if(!r.ok)throw new Error('Enregistrement impossible');
+    await callRappels();
+    $('notP').textContent='C’est activé ! Tu vas recevoir une notification de test.';
+  }catch(e){$('notP').textContent='Impossible d’activer : '+e.message}
+  notView();badge();
+};
+$('notTest').onclick=async()=>{try{$('notP').textContent='Envoi…';const j=await callRappels();$('notP').textContent=j.envoyes?'Notification envoyée !':'Aucun téléphone abonné, réactive les notifications.'}catch(e){$('notP').textContent='Envoi impossible : '+e.message}};
+$('notOff').onclick=async()=>{
+  try{const sub=await curSub();if(sub){if(session){await fresh();await fetch(SB+'/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'DELETE',headers:H()})}await sub.unsubscribe()}
+    $('notP').textContent='Notifications désactivées.'}catch(e){$('notP').textContent='Erreur : '+e.message}
+  notView();
+};
+// pastille rouge sur l'icône de l'appli : nombre de choses urgentes
+function badge(){try{if(!('setAppBadge' in navigator)||!('Notification' in window)||Notification.permission!=='granted')return;const u=dueItems().filter(x=>x.k<=1).length;u?navigator.setAppBadge(u):navigator.clearAppBadge()}catch(e){}}
+
 /* menu */
 $('bMenu').onclick=()=>$('dMenu').showModal();$('mX').onclick=()=>$('dMenu').close();
 $('dMenu').addEventListener('click',e=>{if(e.target===$('dMenu'))$('dMenu').close()});
@@ -953,7 +1014,7 @@ if(/access_token=/.test(location.hash)){const h=new URLSearchParams(location.has
   history.replaceState(null,'',location.pathname)}
 
 /* ---------- démarrage ---------- */
-load();render();lock();sync();
+load();render();lock();sync();badge();notView();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
