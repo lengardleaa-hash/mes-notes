@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ludothèque</title>
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#3A2414">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -24,14 +23,15 @@ ol{text-align:left;max-width:340px;margin:0;padding-left:22px;opacity:.9;font-si
 <ol id="how">
   <li>Touche le bouton Partager de Safari (le carré avec la flèche).</li>
   <li>Choisis « Sur l'écran d'accueil », puis « Ajouter ».</li>
-  <li>Ensuite, l'icône ouvre directement ta ludothèque.</li>
+  <li>Ensuite, l'icône ouvre directement ta ludothèque dans Safari.</li>
 </ol>
 <script>
-// Ouverte depuis l'icône de l'écran d'accueil : on va tout de suite à la ludothèque
-if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
-  document.getElementById('how').hidden = true;
-  location.replace(document.getElementById('go').href);
-}
+// 1re visite : on montre comment ajouter l'icône. Ensuite (depuis l'icône), on ouvre directement la ludothèque dans Safari, où tu es connectée à Claude.
+var go = document.getElementById('go').href, setup = /reglage/.test(location.search);
+try {
+  if (!setup && localStorage.getItem('ludo-icone')) { document.body.style.opacity = 0; location.replace(go); }
+  else localStorage.setItem('ludo-icone', '1');
+} catch (e) {}
 </script>
 </body>
 </html>
